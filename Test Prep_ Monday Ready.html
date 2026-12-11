@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Prep: Monday Ready</title>
+<meta name="claude:search" content="A classroom revision game for a Year 6 English test, played on iPads. Students work through five timed rounds of test-style items: modal verbs in dialogues, rules and situations, comparatives and superlatives, one/ones and possessive pronouns, clothes vocabulary and that-clauses, and a final find-the-mistake round, plus an opinion-writing task on school uniforms with a live word count and checklist. Each answer gets instant feedback, wrong answers come back for a second try, and an end screen shows the score for each topic. A grammar quiz, exam practice drill or revision worksheet as an app.">
+<style>
+/* Plan: ink-navy exam paper, warm amber accent, big touch targets for iPads */
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d2433;--muted:#5d6577;--line:#ddd6c8;--acc:#d9822b;--acc2:#2f5d8a;--ok:#2e7d4f;--okbg:#e3f2e8;--no:#b23a3a;--nobg:#f8e3e1}
+@media (prefers-color-scheme:dark){:root{--bg:#141821;--card:#1d2330;--ink:#ece8df;--muted:#a3aab8;--line:#2f3747;--acc:#e8994a;--acc2:#7fa9d6;--ok:#6cc391;--okbg:#1d3328;--no:#e78585;--nobg:#3a2224}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:18px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}.wrap{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-weight:800;letter-spacing:.02em;font-size:15px;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--acc)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:16px}
+.timer.low{color:var(--no);border-color:var(--no)}
+.hide{display:none!important}
+</style>
+<div class="wrap">
+<header>
+  <div class="brand"><b>Monday Ready</b> · 6b revision</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="homeBtn" class="timer hide" aria-label="Back to rounds">⌂ Rounds</button>
+  </div>
+</header>
+
+<style>
+h1{font-size:34px;line-height:1.1;margin:4px 0 6px}
+.lede{color:var(--muted);margin:0 0 22px}
+.rounds{display:grid;gap:12px}
+.rcard{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-height:76px}
+.rcard:active{transform:scale(.99)}
+.rnum{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--acc);color:#fff}
+.rcard h3{margin:0;font-size:19px}.rcard p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.rscore{font-weight:700;font-size:15px;color:var(--muted);text-align:right;white-space:nowrap}
+.rscore.done{color:var(--ok)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;color:var(--muted)}
+.wcard{margin-top:12px;border-style:dashed}.wcard .rnum{background:var(--acc2)}
+</style>
+<section id="home">
+  <h1>Ready for Monday?</h1>
+  <p class="lede">Practise the grammar and writing for your test.</p>
+  <div class="rounds" id="roundList"></div>
+  <button class="rcard wcard" id="writeCard"><span class="rnum">6</span><span><h3>Writing task: School uniforms</h3><p>Read Mila’s opinion, then write your own text · about 200 words</p></span><span class="rscore" id="writeStatus">Start →</span></button>
+  <div class="tools">
+    <button class="ghost" id="summaryBtn">See my results</button>
+    <button class="ghost" id="resetBtn">Start again (clear scores + writing)</button>
+  </div>
+</section>
+
+<style>
+.rule{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc2);border-radius:14px;padding:18px 20px}
+.rule h2{margin:0 0 4px;font-size:26px}
+.rule .kicker{color:var(--acc2);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.rule table{border-collapse:collapse;width:100%;margin:12px 0;font-size:16px}
+.rule td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.rule td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-right:14px}
+.trap{background:var(--nobg);border-radius:10px;padding:10px 12px;font-size:16px;margin-top:6px}
+.go{display:block;width:100%;margin-top:16px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:700}
+</style>
+<section id="ruleView" class="hide"></section>
+
+<style>
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+.instr{color:var(--muted);font-size:15px;margin:0 0 10px}
+.prompt{font-size:23px;line-height:1.4;margin:0 0 18px}
+.prompt .gap{display:inline-block;min-width:90px;border-bottom:3px solid var(--acc);text-align:center;color:var(--acc);font-weight:700}
+.prompt .hint{color:var(--muted);font-size:17px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:19px;min-height:56px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.typerow{display:flex;gap:10px}
+.typerow input{flex:1;min-width:0;font:inherit;font-size:21px;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.typerow input:focus{outline:none;border-color:var(--acc2)}
+.btn{background:var(--acc2);color:#fff;border:0;border-radius:12px;padding:0 20px;font-weight:700;min-height:54px}
+.tiles,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:58px}
+.built{border:2px dashed var(--line);border-radius:14px;padding:8px;margin-bottom:12px}
+.tile{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:18px}
+.built .tile{background:var(--card);border-color:var(--acc2)}
+.orderbtns{display:flex;gap:10px;margin-top:12px}
+.fb{margin-top:16px;border-radius:12px;padding:12px 14px;font-size:17px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
+.fb .why{display:block;color:var(--ink);font-size:16px;margin-top:4px}
+.next{margin-top:14px}
+.scene{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:18px;line-height:1.7}
+.scene h4{margin:0 0 6px;font-size:15px;color:var(--acc2);text-transform:uppercase;letter-spacing:.06em}
+.wbox{display:inline-block;border:2px solid var(--acc2);border-radius:10px;padding:4px 12px;font-weight:700;font-size:16px;margin-bottom:10px}
+.g{display:inline-block;min-width:64px;text-align:center;border-bottom:2px solid var(--muted);color:var(--muted);font-size:15px;font-weight:700}
+.g.cur{border-bottom:3px solid var(--acc);color:#fff;background:var(--acc);border-radius:6px 6px 0 0;padding:0 8px}
+.g.fill{color:var(--ok);border-bottom-color:var(--ok);font-size:17px}
+.retry{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px}
+</style>
+<section id="quizView" class="hide">
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="qmeta"><span id="qRound"></span><span id="qCount"></span></div>
+  <div class="q" id="qBox"></div>
+</section>
+
+<style>
+.res h2{font-size:30px;margin:0 0 6px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.topic .row{display:flex;justify-content:space-between;font-weight:700}
+.meter{height:10px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%}
+.topic p{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.bigscore{font-size:52px;font-weight:800;color:var(--acc);line-height:1}
+</style>
+<section id="resView" class="hide res"></section>
+<style>
+.wtask{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc2);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.wtask h2{margin:0 0 4px;font-size:26px}.wtask .kicker{color:var(--acc2);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.model{background:var(--bg);border-radius:12px;padding:14px 16px;font-size:17px;line-height:1.6;margin:10px 0}
+.model .by{font-weight:700;color:var(--acc2);font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.wtask ul{margin:8px 0 0;padding-left:22px}.wtask li{margin:4px 0}
+.wgrid{display:grid;grid-template-columns:1fr 260px;gap:14px;align-items:start}
+@media (max-width:760px){.wgrid{grid-template-columns:1fr}}
+.wed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.wed input,.wed textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.wed input{font-size:20px;font-weight:700;margin-bottom:10px}.wed textarea{min-height:360px;font-size:18px;line-height:1.55;resize:vertical}
+.wed input:focus,.wed textarea:focus{outline:none;border-color:var(--acc2)}
+.wc{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--muted);margin-top:8px}
+.wmeter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}.wmeter i{display:block;height:100%;background:var(--acc);width:0}
+.check{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;position:sticky;top:10px}
+.check h4{margin:0 0 8px;font-size:15px}#ckList{display:block}#ckList>div{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--line);color:var(--muted);line-height:1.35}
+#ckList>div.on{color:var(--ok);font-weight:600}#ckList>div b{width:18px;flex:none}
+.phr{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.6}
+.wbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section id="writeView" class="hide">
+  <div class="wtask">
+    <div class="kicker">Writing · Opinion text</div><h2>School uniforms</h2>
+    <p style="margin:6px 0 0"><b>a)</b> Read what Mila thinks about school uniforms.</p>
+    <div class="model"><div class="by">Mila</div><b>Why I hate my school uniform</b><br><br>School uniforms are the worst idea ever! Every morning I must wear a white blouse, a grey skirt and a tie – and the tie is so uncomfortable.<br><br>My brother’s school hasn’t got a uniform, so he can wear jeans and a hoodie. He’s much happier than me! My mum says that uniforms are cheaper than normal clothes, but I don’t think that’s true.<br><br>I think that students should choose their own clothes because clothes show who you are. At the weekend I wear my most colourful jumper. That’s the real me!</div>
+    <p style="margin:0"><b>b)</b> What do you think about school uniforms? Write your own text and give your opinion. Use the questions to structure your text. Write about <b>200 words</b>.</p>
+    <ul>
+      <li>Do you think school uniforms are a good idea? Why? Why not?</li>
+      <li>What do you think is better: a school uniform or your own clothes?</li>
+      <li>What rules should a school have about clothes? (<i>must, mustn’t, needn’t, can</i>)</li>
+      <li>Don’t forget to give your text a title!</li>
+    </ul>
+  </div>
+  <div class="wgrid">
+    <div class="wed">
+      <input id="wTitle" placeholder="Title" autocapitalize="sentences" aria-label="Title">
+      <textarea id="wText" placeholder="Start writing here… Leave an empty line between paragraphs." autocapitalize="sentences" aria-label="Your text"></textarea>
+      <div class="wc"><span id="wCount">0 words</span><span>aim: about 200</span></div>
+      <div class="wmeter"><i id="wBar"></i></div>
+      <div class="wbtns"><button class="btn" id="wCopy">Copy my text</button><button class="ghost" id="wClear">Clear</button></div>
+      <p class="phr" id="wMsg">Your text is saved on this device only. Working on another device later? Press Copy my text first. When you finish, hand it in the way your teacher tells you.</p>
+    </div>
+    <div class="check"><h4>My checklist</h4><div id="ckList"></div>
+      <p class="phr"><b>Useful phrases:</b><br>I think that … · In my opinion, … · because … · On the one hand … On the other hand … · For example, … · Also, … · To sum up, …</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- CONTENT ---------- */
+const ROUNDS=[
+{id:"modals",title:"Modals in context",sub:"must · mustn't · needn't · should · can/may – in dialogues, rules & situations",mins:10,
+ rule:`<div class="kicker">Round 1 · Remember</div><h2>Modal verbs in context</h2>
+ <table>
+ <tr><td>must</td><td>It’s necessary / a rule. <i>You must wear a costume – it’s a fancy-dress party.</i></td></tr>
+ <tr><td>mustn’t</td><td>It’s <b>not allowed</b> / a bad idea. <i>You mustn’t feed the animals.</i></td></tr>
+ <tr><td>needn’t</td><td>It’s <b>not necessary</b>. <i>You needn’t bring money – the tickets are paid.</i></td></tr>
+ <tr><td>should</td><td>It’s a good idea / advice. <i>You should take a raincoat.</i></td></tr>
+ <tr><td>can / may</td><td>It’s allowed / asking for permission. <i>May I borrow your pen?</i></td></tr>
+ </table>
+ <div class="trap">⚠️ Read the <b>whole</b> text first – the context tells you the answer. Look for clues: <i>it’s the rule</i> → must · <i>no, it isn’t necessary</i> → needn’t · <i>it’s a good idea</i> → should.<br>⚠️ <b>mustn’t</b> = darf nicht · <b>needn’t</b> = muss nicht · never <s>needn’t to</s>.</div>`,
+ scenes:{
+  party:{title:"Amira's party",box:"must · mustn't · needn't · should · can",text:`<b>Leo:</b> Amira’s party is on Saturday! What do I wear?<br><b>Mia:</b> It’s a fancy-dress party, so you {1} wear a costume – that’s the rule!<br><b>Leo:</b> Oh no, I haven’t got one. Do I have to buy one?<br><b>Mia:</b> No, you {2} buy one. You {3} borrow some of my old clothes – Mum says it’s OK.<br><b>Leo:</b> Great! And what about a present?<br><b>Mia:</b> Amira loves books. You {4} get her a book – that’s a good idea.<br><b>Leo:</b> OK. The party starts at four.<br><b>Mia:</b> And the magician starts at four on the dot, so we {5} be late!`},
+  trip:{title:"Rules for the class trip to the zoo",text:`Everybody {1} a packed lunch – there’s no café at the zoo. You {2} any money, because the school has paid for the tickets. You {3} photos of the animals, but you {4} them – it makes them ill. The weather forecast says rain, so you {5} a raincoat. <i>“{6} we buy an ice cream?”</i> Yes, but only after lunch.`},
+  life:{title:"What do you say?",text:`Read the situation. Write the modal verb that fits.`}
+ },
+ qs:[
+ {t:"mc",sc:"party",g:1,i:"Choose the word from the box for gap 1.",o:["must","mustn't","needn't","should","can"],a:0,w:"'That's the rule' → must."},
+ {t:"mc",sc:"party",g:2,i:"Choose the word from the box for gap 2.",o:["must","mustn't","needn't","should","can"],a:2,w:"'No, I don't have to buy one' → not necessary → needn't."},
+ {t:"mc",sc:"party",g:3,i:"Choose the word from the box for gap 3.",o:["must","mustn't","needn't","should","can"],a:4,w:"'Mum says it's OK' → it's allowed → can."},
+ {t:"mc",sc:"party",g:4,i:"Choose the word from the box for gap 4.",o:["must","mustn't","needn't","should","can"],a:3,w:"'That's a good idea' → advice → should."},
+ {t:"mc",sc:"party",g:5,i:"Choose the word from the box for gap 5.",o:["must","mustn't","needn't","should","can"],a:1,w:"The magician starts at four on the dot → being late is not OK → mustn't."},
+ {t:"mc",sc:"trip",g:1,i:"Choose the correct answer for gap 1.",o:["must bring","needn't bring"],a:0,w:"There's no café → it's necessary → must bring."},
+ {t:"mc",sc:"trip",g:2,i:"Choose the correct answer for gap 2.",o:["needn't bring","mustn't bring"],a:0,w:"The tickets are paid → not necessary → needn't bring."},
+ {t:"mc",sc:"trip",g:3,i:"Choose the correct answer for gap 3.",o:["can take","mustn't take"],a:0,w:"Photos are allowed ('but' comes next) → can take."},
+ {t:"mc",sc:"trip",g:4,i:"Choose the correct answer for gap 4.",o:["should feed","mustn't feed"],a:1,w:"'It makes them ill' → not allowed → mustn't feed."},
+ {t:"mc",sc:"trip",g:5,i:"Choose the correct answer for gap 5.",o:["should wear","mustn't wear"],a:0,w:"Rain is coming → good idea → should wear."},
+ {t:"mc",sc:"trip",g:6,i:"Choose the correct answer for gap 6.",o:["May","Must"],a:0,w:"Asking for permission → May we …?"},
+ {t:"type",sc:"life",i:"There's a big sign at the lake: NO SWIMMING. Your friend wants to jump in.",p:"“Stop! You ___ swim here!”",a:["mustn't","must not","mustnt"],alt:["can't","cannot","can not","cant"],an:"Also right! But learn mustn't – that's the modal we're practising.",w:"The sign says it's not allowed → mustn't."},
+ {t:"type",sc:"life",i:"Your little brother wants to tidy his room, but Mum has already done it.",p:"“You ___ tidy your room – Mum did it this morning.”",a:["needn't","need not","neednt"],alt:["don't have to","do not have to","dont have to","don't need to","do not need to","dont need to"],an:"Also right! The short modal is needn't – learn that one for the test.",w:"Already done → not necessary → needn't."},
+ {t:"type",sc:"life",i:"Your friend has a bad cough and a temperature.",p:"“You ___ go to the doctor.”",a:["should","must"],alt:["ought to"],an:"Also right! should is the one to learn for the test.",w:"Advice → should (must is OK too if it's serious)."},
+ {t:"type",sc:"life",i:"You want to borrow a pen from your teacher.",p:"“___ I borrow your pen, please?”",a:["may","can","could"],w:"Asking for permission → May / Can / Could I …?"},
+ {t:"type",sc:"life",i:"The English test is on Monday and you haven't revised yet.",p:"“I ___ revise this weekend!”",a:["must","should"],alt:["need to","have to","have got to","ought to"],an:"Also right! The modal verb to learn here is must.",w:"It's necessary → must (should also works)."}
+ ]},
+{id:"compare",title:"Comparing",sub:"-er / more · the -est / the most · as … as",mins:9,
+ rule:`<div class="kicker">Round 2 · Remember</div><h2>Comparing things</h2>
+ <table>
+ <tr><td>short words</td><td>tall → tall<b>er</b> than → the tall<b>est</b><br>big → bi<b>gg</b>er → the bi<b>gg</b>est · funny → funn<b>ier</b> → the funn<b>iest</b></td></tr>
+ <tr><td>long words</td><td>expensive → <b>more</b> expensive than → <b>the most</b> expensive<br>colourful → more colourful → the most colourful</td></tr>
+ <tr><td>irregular</td><td>good → better → the best<br>bad → worse → the worst<br>many/much → more → the most</td></tr>
+ <tr><td>the same</td><td>Leo is <b>as tall as</b> Sam. My bag <b>isn’t as heavy as</b> yours.</td></tr>
+ </table>
+ <div class="trap">⚠️ Traps: <s>more cheap</s> → cheaper · <s>better as</s> → better <b>than</b> · <s>the most big</s> → the biggest · <s>as taller as</s> → as tall as</div>`,
+ qs:[
+ {t:"type",i:"Write the comparative.",p:"Maths is hard, but physics is ___ .",h:"(hard)",a:["harder"],w:"Short word → hard + er."},
+ {t:"type",i:"Write the comparative.",p:"This jacket is ___ than that one.",h:"(expensive)",a:["more expensive"],w:"Long word → more expensive."},
+ {t:"type",i:"Write the comparative.",p:"My cold is ___ today than yesterday.",h:"(bad)",a:["worse"],w:"Irregular: bad – worse – the worst."},
+ {t:"type",i:"Write the comparative.",p:"Your idea is ___ than mine!",h:"(good)",a:["better"],w:"Irregular: good – better – the best."},
+ {t:"type",i:"Write the comparative.",p:"These trainers are ___ than those boots.",h:"(cheap)",a:["cheaper"],w:"Short word → cheaper (never 'more cheap')."},
+ {t:"type",i:"Write the superlative.",p:"This is ___ shirt in the shop.",h:"(colourful)",a:["the most colourful"],w:"Long word → the most colourful. Don't forget 'the'."},
+ {t:"type",i:"Write the superlative.",p:"July is ___ month of the year.",h:"(hot)",a:["the hottest"],w:"hot → double the t → the hottest."},
+ {t:"type",i:"Write the superlative.",p:"That was ___ film I've ever seen!",h:"(bad)",a:["the worst"],w:"Irregular: bad – worse – the worst."},
+ {t:"type",i:"Write the superlative.",p:"Ben is ___ boy in our class.",h:"(funny)",a:["the funniest"],w:"y → i: the funniest."},
+ {t:"mc",i:"Choose the correct answer.",p:"My bag isn't as ___ as your bag.",o:["heavy","heavier","heaviest"],a:0,w:"as + normal adjective + as."},
+ {t:"mc",i:"Leo is 1.40 m. Sam is 1.40 m.",p:"Leo is ___ Sam.",o:["as tall as","taller than","as taller as"],a:0,w:"Same height → as tall as."},
+ {t:"order",i:"Put the words in the correct order.",w0:["The red scarf","is","more","expensive","than","the blue one."],a:"The red scarf is more expensive than the blue one.",w:"Thing + is + more + adjective + than + other thing."},
+ {t:"order",i:"Put the words in the correct order.",w0:["This","is","the","best","costume","in the shop!"],a:"This is the best costume in the shop!",w:"the + superlative + noun."}
+ ]},
+{id:"oneposs",title:"one/ones + possessives",sub:"the blue one · mine, yours, hers …",mins:6,
+ rule:`<div class="kicker">Round 3 · Remember</div><h2>one / ones & possessive pronouns</h2>
+ <table>
+ <tr><td>one</td><td>replaces one thing: <i>I don’t like the green cap. I like the blue <b>one</b>.</i></td></tr>
+ <tr><td>ones</td><td>replaces more than one: <i>These shoes are small. Have you got bigger <b>ones</b>?</i></td></tr>
+ <tr><td>my → mine</td><td>your → <b>yours</b> · his → <b>his</b> · her → <b>hers</b><br>our → <b>ours</b> · their → <b>theirs</b></td></tr>
+ <tr><td>no noun after</td><td><i>It’s <b>my</b> bag.</i> → <i>It’s <b>mine</b>.</i></td></tr>
+ </table>
+ <div class="trap">⚠️ Traps: <s>this ones</s> → this one / these ones · <s>It isn’t my.</s> → It isn’t mine. · <s>mine shoes</s> → my shoes</div>`,
+ qs:[
+ {t:"mc",i:"Choose one or ones.",p:"I don't like the green cap. I like the blue ___ .",o:["one","ones"],a:0,w:"One cap → one."},
+ {t:"mc",i:"Choose one or ones.",p:"These shoes are too small. Have you got bigger ___ ?",o:["one","ones"],a:1,w:"Shoes (more than one) → ones."},
+ {t:"mc",i:"Choose one or ones.",p:"Which T-shirt do you want? – The ___ with the stars.",o:["one","ones"],a:0,w:"One T-shirt → one."},
+ {t:"mc",i:"Choose one or ones.",p:"Those socks are nice, but I prefer these ___ .",o:["one","ones"],a:1,w:"Socks → ones."},
+ {t:"mc",i:"Choose one or ones.",p:"I need a new ruler. My old ___ is broken.",o:["one","ones"],a:0,w:"One ruler → one."},
+ {t:"type",i:"Write the possessive pronoun.",p:"That isn't your jacket. It's ___ .",h:"(I)",a:["mine"],w:"I → my → mine."},
+ {t:"type",i:"Write the possessive pronoun.",p:"Is this pencil case yours or ___ ?",h:"(he)",a:["his"],w:"he → his → his."},
+ {t:"type",i:"Write the possessive pronoun.",p:"Our hats are blue, and ___ are red.",h:"(they)",a:["theirs"],w:"they → their → theirs."},
+ {t:"type",i:"Write the possessive pronoun.",p:"Is this Mia's scarf? – Yes, it's ___ .",h:"(she)",a:["hers"],w:"she → her → hers (no apostrophe!)."},
+ {t:"type",i:"Write the possessive pronoun.",p:"This isn't our classroom. ___ is upstairs.",h:"(we)",a:["ours"],w:"we → our → ours."},
+ {t:"type",i:"Write the possessive pronoun.",p:"Excuse me, is this bag ___ ?",h:"(you)",a:["yours"],w:"you → your → yours (no apostrophe!)."},
+ {t:"mc",i:"Choose the correct answer.",p:"Whose phone is this? – It's ___ .",o:["my","mine","me"],a:1,w:"No noun after it → mine."}
+ ]},
+{id:"clothes",title:"Clothes + that-clauses",sub:"belt, tights, scarf … · I think that …",mins:6,
+ rule:`<div class="kicker">Round 4 · Remember</div><h2>Clothes words & that-clauses</h2>
+ <table>
+ <tr><td>clothes</td><td>belt · tights · tie · scarf · gloves · jumper · slippers · shirt · blouse · trousers · skirt · hoodie · boots</td></tr>
+ <tr><td>think that</td><td>your opinion: <i>I think that the black boots are nicer.</i></td></tr>
+ <tr><td>know that</td><td>a fact: <i>I know that the shop opens at 9.</i></td></tr>
+ <tr><td>hope that</td><td>a wish: <i>I hope that it won’t rain.</i></td></tr>
+ <tr><td>suggest that</td><td>an idea for someone: <i>I suggest that you bring a coat.</i></td></tr>
+ </table>
+ <div class="trap">⚠️ Spelling: <b>tights</b>, <b>scarf</b>, <b>gloves</b>, <b>trousers</b> – check every letter.</div>`,
+ qs:[
+ {t:"type",i:"Write the clothes word.",p:"You wear it around your waist to hold up your trousers.",h:"(b _ _ _)",a:["belt","a belt"],w:"belt"},
+ {t:"type",i:"Write the clothes word.",p:"Thick and warm, you wear them on your legs under a skirt in winter.",h:"(t _ _ _ _ _)",a:["tights"],w:"tights"},
+ {t:"type",i:"Write the clothes word.",p:"You wear it around your neck when it's cold. It's long and warm.",h:"(s _ _ _ _)",a:["scarf","a scarf"],w:"scarf"},
+ {t:"type",i:"Write the clothes word.",p:"You wear them on your hands in winter.",h:"(g _ _ _ _ _)",a:["gloves"],w:"gloves"},
+ {t:"type",i:"Write the clothes word.",p:"A man often wears it around his neck with a shirt at a wedding.",h:"(t _ _)",a:["tie","a tie"],w:"tie"},
+ {t:"type",i:"Write the clothes word.",p:"A warm top, made of wool. You pull it over your head.",h:"(j _ _ _ _ _)",a:["jumper","a jumper"],w:"jumper"},
+ {t:"mc",i:"Choose the best verb.",p:"I'm not sure, but I ___ that the shop opens at nine.",o:["think","know","suggest"],a:0,w:"Not sure = opinion → think."},
+ {t:"mc",i:"Choose the best verb.",p:"I ___ that Paris is in France – it's a fact!",o:["hope","know","suggest"],a:1,w:"A fact → know."},
+ {t:"mc",i:"Choose the best verb.",p:"It's cold outside. I ___ that you bring a coat.",o:["suggest","hope","know"],a:0,w:"An idea for someone → suggest."},
+ {t:"mc",i:"Choose the best verb.",p:"Fingers crossed! I ___ that you can come to my party.",o:["know","hope","think"],a:1,w:"A wish → hope."},
+ {t:"order",i:"Put the words in the correct order.",w0:["I","think","that","the black boots","are","nicer."],a:"I think that the black boots are nicer.",w:"I + verb + that + full sentence."}
+ ]},
+{id:"mistakes",title:"Mistake or not?",sub:"Everything mixed – find the mistakes",mins:5,
+ rule:`<div class="kicker">Round 5 · Final round</div><h2>Mistake or not?</h2>
+ <p>Some sentences are wrong, some are correct. If it’s correct, choose <b>✓ It’s correct</b>. If not, choose the right version. Some questions ask you to <b>write</b> the correction.</p>
+ <div class="trap">Read the whole sentence slowly. Check: <b>than</b> or <b>as</b>? <b>one</b> or <b>ones</b>? <b>my</b> or <b>mine</b>? Is there a <s>to</s> after needn’t?</div>`,
+ qs:[
+ {t:"mc",i:"Mistake or not?",p:"You needn't to buy a present.",o:["✓ It's correct","You needn't buy a present.","You don't needn't buy a present."],a:1,w:"No 'to' after needn't."},
+ {t:"mc",i:"Mistake or not?",p:"We mustn't be late for the bus.",o:["✓ It's correct","We mustn't to be late for the bus.","We mustn't being late for the bus."],a:0,w:"Correct – being late isn't allowed."},
+ {t:"type",i:"Find the mistake. Write the correct word(s) – or the whole correct sentence.",p:"This scooter is better as that one.",a:["than"],key:"than",full:["This scooter is better than that one."],w:"Comparative + than, never as."},
+ {t:"mc",i:"Mistake or not?",p:"These trainers are cheaper than those boots.",o:["✓ It's correct","These trainers are more cheaper than those boots.","These trainers are cheaper as those boots."],a:0,w:"Correct – short word → cheaper + than."},
+ {t:"mc",i:"Mistake or not?",p:"This is the most big shop in town.",o:["✓ It's correct","This is the biggest shop in town.","This is the bigest shop in town."],a:1,w:"big → the biggest (double g)."},
+ {t:"type",i:"Find the mistake. Write the correct word(s) – or the whole correct sentence.",p:"Let's buy this ones – they're cheaper.",a:["these ones"],key:"these",full:["Let's buy these ones – they're cheaper.","Let's buy these – they're cheaper."],w:"they're → more than one → these ones (or just these)."},
+ {t:"mc",i:"Mistake or not?",p:"These shoes are too small. Have you got bigger ones?",o:["✓ It's correct","These shoes are too small. Have you got bigger one?","These shoes are too small. Have you got more big ones?"],a:0,w:"Correct – shoes → more than one → ones."},
+ {t:"mc",i:"Mistake or not?",p:"Whose bag is this? It's her.",o:["✓ It's correct","It's hers.","It's her's."],a:1,w:"her → hers, no apostrophe."},
+ {t:"type",i:"Find the mistake. Write the correct word(s) – or the whole correct sentence.",p:"These are mine shoes.",a:["my shoes"],key:"my",full:["These are my shoes."],w:"Noun after it → my shoes."},
+ {t:"mc",i:"Mistake or not?",p:"I think that you should wear a coat.",o:["✓ It's correct","I think that you should to wear a coat.","I think you that should wear a coat."],a:0,w:"Correct!"}
+ ]}
+];
+
+/* ---------- STATE ---------- */
+const KEY="mondayReady6b_v3";
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const $=s=>document.querySelector(s);
+const views=["#home","#ruleView","#quizView","#resView","#writeView"];
+function show(v){views.forEach(x=>$(x).classList.toggle("hide",x!==v));$("#homeBtn").classList.toggle("hide",v==="#home");if(v!=="#quizView"&&v!=="#ruleView")stopTimer();window.scrollTo(0,0)}
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function startTimer(){}function stopTimer(){}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+ $("#roundList").innerHTML=ROUNDS.map((r,i)=>{const s=store[r.id];
+  return `<button class="rcard" data-i="${i}"><span class="rnum">${i+1}</span><span><h3>${r.title}</h3><p>${r.sub}</p></span>
+  <span class="rscore ${s?"done":""}">${s?`✓ ${s.first}/${s.total}`:"Start →"}</span></button>`}).join("");
+ document.querySelectorAll("#roundList .rcard").forEach(b=>b.onclick=()=>openRule(+b.dataset.i));
+ show("#home")}
+
+/* ---------- ROUND ---------- */
+let R=null; // {ri, queue, pos, firstRight, wrongIds, retry}
+function openRule(ri){const r=ROUNDS[ri];
+ $("#ruleView").innerHTML=`<div class="rule">${r.rule}<button class="go" id="goBtn">Start round ${ri+1} →</button></div>`;
+ $("#goBtn").onclick=()=>startRound(ri);show("#ruleView")}
+function startRound(ri){const r=ROUNDS[ri];
+ R={ri,queue:r.qs.map((q,k)=>({k,retry:false})),pos:0,firstRight:0,stillWrong:new Set(),seen:new Set()};
+ startTimer(r.mins);show("#quizView");renderQ()}
+function renderQ(){
+ const r=ROUNDS[R.ri],item=R.queue[R.pos],q=r.qs[item.k];
+ $("#qRound").textContent=`Round ${R.ri+1} · ${r.title}`;
+ const base=r.qs.length;
+ $("#qCount").innerHTML=item.retry?`${R.pos-base+1} / ${R.queue.length-base}<span class="retry">2nd try</span>`:`${R.pos+1} / ${base}`;
+ $("#barFill").style.width=(Math.min(R.pos/base,1)*100)+"%";
+ const promptHTML=q.p?esc(q.p).replace("___",'<span class="gap">&nbsp;</span>')+(q.h?` <span class="hint">${q.h}</span>`:""):"";
+ let body="";
+ if(q.t==="mc"){let order=q.o.map((_,i)=>i);if(q.o[0][0]==="✓")order=[0,...shuffle(order.slice(1))];else if(q.sc!=="party")shuffle(order);
+  body=`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div>`}
+ else if(q.t==="type"){body=`<form class="typerow" id="tf"><input id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type here…" aria-label="Your answer"><button class="btn">Check</button></form>`}
+ else if(q.t==="order"){body=`<div class="built" id="built"></div><div class="tiles" id="tiles"></div><div class="orderbtns"><button class="ghost" id="undo">↶ Undo</button><button class="btn" id="ochk">Check</button></div>`}
+ let sceneHTML="";
+ if(q.sc&&q.sc!=="life"){const sc=r.scenes[q.sc];
+  const txt=sc.text.replace(/\{(\d+)\}/g,(m,n)=>{n=+n;if(n===q.g)return `<span class="g cur">(${n})</span>`;
+   const k=r.qs.findIndex(x=>x.sc===q.sc&&x.g===n);if(!item.retry&&R.seen.has(k)){const qq=r.qs[k];return `<span class="g fill">${esc(qq.t==="mc"?qq.o[qq.a]:qq.a[0])}</span>`}
+   return `<span class="g">(${n})</span>`});
+  sceneHTML=`<div class="scene"><h4>${sc.title}</h4>${sc.box?`<div class="wbox">${sc.box}</div><br>`:""}${txt}</div>`}
+ else if(q.sc==="life")sceneHTML=`<div class="scene" style="padding:10px 16px"><h4>${r.scenes.life.title}</h4>${esc(q.i)}</div>`;
+ $("#qBox").innerHTML=sceneHTML+`${q.sc==="life"?"":`<p class="instr">${esc(q.i)}</p>`}${promptHTML?`<p class="prompt">${promptHTML}</p>`:""}${body}<div id="fb"></div>`;
+ if(q.t==="mc")document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const ok=+b.dataset.i===q.a;document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add("right")});
+  if(!ok)b.classList.add("wrong");feedback(ok,q,q.o[q.a])});
+ if(q.t==="type"){const inp=$("#ti");setTimeout(()=>inp.focus(),50);
+  $("#tf").onsubmit=e=>{e.preventDefault();const v=norm(inp.value);if(!v)return;
+   const pad=x=>" "+x+" ",part=q.full&&pad(v).includes(pad(q.key))&&q.full.some(f=>pad(norm(f)).includes(pad(v)));
+   const main=part||q.a.some(a=>norm(a)===v),alt=!main&&(q.alt||[]).some(a=>norm(a)===v),ok=main||alt;inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";$("#tf .btn").disabled=true;feedback(ok,q,q.a[0],alt?q.an:"")}}
+ if(q.t==="order"){const pool=shuffle(q.w0.map((w,i)=>({w,i})));let built=[];
+  const draw=()=>{$("#built").innerHTML=built.map(t=>`<span class="tile">${esc(t.w)}</span>`).join("");
+   $("#tiles").innerHTML=pool.filter(t=>!built.includes(t)).map(t=>`<button class="tile" data-i="${t.i}">${esc(t.w)}</button>`).join("");
+   document.querySelectorAll("#tiles .tile").forEach(b=>b.onclick=()=>{built.push(pool.find(t=>t.i===+b.dataset.i));draw()})};
+  draw();$("#undo").onclick=()=>{built.pop();draw()};
+  $("#ochk").onclick=()=>{if(built.length<q.w0.length){$("#fb").innerHTML='<div class="fb no">Use all the words first.</div>';return}const s=built.map(t=>t.w).join(" ");const ok=norm(s)===norm(q.a);
+   $("#undo").disabled=$("#ochk").disabled=true;document.querySelectorAll("#tiles .tile").forEach(b=>b.disabled=true);feedback(ok,q,q.a)}}
+}
+function feedback(ok,q,answer,note){
+ const item=R.queue[R.pos];R.seen.add(item.k);
+ if(ok&&!item.retry)R.firstRight++;
+ if(ok)R.stillWrong.delete(item.k);
+ if(!ok){R.stillWrong.add(item.k);if(!item.retry)R.queue.push({k:item.k,retry:true})}
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${note?"✓ "+esc(note):ok?"✓ Right!":"✗ Not quite."}</b>${ok?"":` Answer: <b>${esc(answer)}</b>`}<span class="why">${esc(q.w)}</span></div>
+ <button class="go next" id="nx">${R.pos+1>=R.queue.length?"Finish round":R.pos+1===ROUNDS[R.ri].qs.length?"Now your 2nd tries →":"Next →"}</button>`;
+ $("#nx").onclick=()=>{R.pos++;R.pos<R.queue.length?renderQ():endRound()};$("#nx").focus()}
+function endRound(){const r=ROUNDS[R.ri];
+ store[r.id]={first:R.firstRight,total:r.qs.length,weak:[...R.stillWrong]};save();
+ const next=R.ri+1<ROUNDS.length;
+ $("#resView").innerHTML=`<h2>Round ${R.ri+1} done!</h2><p class="bigscore">${R.firstRight}/${r.qs.length}</p><p class="lede">right the first time</p>
+ ${R.stillWrong.size?`<div class="topic"><b>Still tricky:</b><p>${[...R.stillWrong].map(k=>esc(r.qs[k].w)).join("<br>")}</p></div>`:""}
+ <button class="go" id="nr">${next?`Round ${R.ri+2}: ${ROUNDS[R.ri+1].title} →`:"See my results →"}</button>`;
+ $("#nr").onclick=()=>next?openRule(R.ri+1):renderSummary();show("#resView")}
+
+/* ---------- SUMMARY ---------- */
+function renderSummary(){
+ let tf=0,tt=0;const rows=ROUNDS.map((r,i)=>{const s=store[r.id];if(!s)return `<div class="topic"><div class="row"><span>${i+1}. ${r.title}</span><span style="color:var(--muted)">not done yet</span></div></div>`;
+  tf+=s.first;tt+=s.total;const pc=Math.round(s.first/s.total*100);const col=pc>=80?"var(--ok)":pc>=60?"var(--acc)":"var(--no)";
+  return `<div class="topic"><div class="row"><span>${i+1}. ${r.title}</span><span style="color:${col}">${s.first}/${s.total}</span></div><div class="meter"><i style="width:${pc}%;background:${col}"></i></div>
+  <p>${pc>=80?"Strong – a quick look at the rule card is enough.":pc>=60?"Nearly there – revise the rule card and the traps.":"Revise this one at the weekend – start with the rule card."}</p></div>`}).join("");
+ const done=ROUNDS.filter(r=>store[r.id]);let weakest=done.slice().sort((a,b)=>store[a.id].first/store[a.id].total-store[b.id].first/store[b.id].total)[0];
+ $("#resView").innerHTML=`<h2>My results</h2>${tt?`<p class="bigscore">${Math.round(tf/tt*100)}%</p><p class="lede">${tf} of ${tt} right the first time${weakest?` · <b>Weekend job:</b> ${weakest.title}`:""}</p>`:'<p class="lede">No rounds done yet.</p>'}
+ ${rows}<button class="go" id="bh">Back to rounds</button>`;
+ $("#bh").onclick=renderHome;show("#resView")}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let homeArmed=false;$("#homeBtn").onclick=e=>{const b=e.currentTarget;if(!$("#quizView").classList.contains("hide")&&!homeArmed){homeArmed=true;b.textContent="Tap again to leave – this round will be lost";setTimeout(()=>{homeArmed=false;b.textContent="⌂ Rounds"},3000);return}homeArmed=false;b.textContent="⌂ Rounds";renderHome()};$("#summaryBtn").onclick=renderSummary;
+let armed=false;$("#resetBtn").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again to clear scores and writing";setTimeout(()=>{armed=false;e.target.textContent="Start again (clear scores + writing)"},3000);return}
+ store={};save();wd={t:"",x:""};try{localStorage.removeItem(WKEY)}catch(e){}wUpdate();armed=false;e.target.textContent="Start again (clear scores + writing)";renderHome()};
+
+/* ---------- WRITING ---------- */
+const WKEY="mondayReady6b_write";
+let wd={t:"",x:""};try{wd=JSON.parse(localStorage.getItem(WKEY)||'{"t":"","x":""}')}catch(e){}
+const CLOTHES=["shirt","blouse","skirt","trousers","tie","jumper","jeans","hoodie","shoe","trainers","sock","tights","scarf","scarves","belt","jacket","boot","dress","t-shirt","cap","blazer","coat","glove","sweatshirt","sweater","leggings","sandal","slipper","hat","polo shirt"];
+const words=x=>(x.trim().match(/[A-Za-zÀ-ÿ]+(?:['’-][A-Za-zÀ-ÿ]+)*/g)||[]);
+const CHECKS=[
+ ["A title",()=>wd.t.trim().length>0],
+ ["About 200 words (170–230)",()=>{const n=words(wd.x).length;return n>=170&&n<=230}],
+ ["Your opinion (I think that … / In my opinion …)",()=>/\b(i think|in my opinion|i don['’]t think|i believe)\b/i.test(wd.x)],
+ ["Reasons (because …)",()=>/\bbecause\b/i.test(wd.x)],
+ ["2+ modal verbs (must, mustn’t, needn’t, should, can …)",()=>new Set((wd.x.toLowerCase().replace(/’/g,"'").match(/\b(mustn't|must not|must|needn't|need not|shouldn't|should|can't|cannot|can|may)\b/g)||[])).size>=2],
+ ["A comparison (-er than / more … than / the most … / as … as)",()=>{const t=wd.x.toLowerCase().replace(/\b(rather|other) than\b/g," ").replace(/\bas (well|soon|long|far|much|many|often) as\b/g," ").replace(/\bthe (rest|interest|forest|test|request|contest|west|guest|chest|nest|vest|protest)\b/g," ");return /\b(\w+er than|more \w+ than|less \w+ than|the (most|least) \w+|the \w+est|the best|the worst|as \w+ as)\b/.test(t)}],
+ ["3+ clothes words (not counting uniform / clothes)",()=>{const t=" "+words(wd.x).map(x=>x.toLowerCase().replace(/’/g,"'")).join(" ")+" ";return CLOTHES.filter(c=>[c,c+"s",c+"es"].some(f=>t.includes(" "+f+" "))).length>=3}],
+ ["3+ paragraphs (empty line between them)",()=>wd.x.trim().split(/\n\s*\n/).filter(p=>p.trim()).length>=3]
+];
+function wUpdate(){
+ try{localStorage.setItem(WKEY,JSON.stringify(wd))}catch(e){}
+ const n=words(wd.x).length;$("#wCount").textContent=n+(n===1?" word":" words");
+ const bar=$("#wBar");bar.style.width=Math.min(n/200*100,100)+"%";bar.style.background=n>230?"var(--no)":n>=170?"var(--ok)":"var(--acc)";
+ $("#ckList").innerHTML=CHECKS.map(([l,f])=>{const on=f();return `<div class="${on?"on":""}"><b>${on?"✓":"○"}</b><span>${l}</span></div>`}).join("");
+ const done=CHECKS.filter(([,f])=>f()).length;$("#writeStatus").textContent=n?`${n} words · ${done}/${CHECKS.length} ✓`:"Start →"}
+function openWrite(){$("#wTitle").value=wd.t;$("#wText").value=wd.x;wUpdate();show("#writeView")}
+$("#writeCard").onclick=openWrite;
+$("#wTitle").oninput=e=>{wd.t=e.target.value;wUpdate()};
+$("#wText").oninput=e=>{wd.x=e.target.value;wUpdate()};
+$("#wCopy").onclick=async()=>{const txt=(wd.t.trim()?wd.t.trim()+"\n\n":"")+wd.x.trim();
+ try{await navigator.clipboard.writeText(txt);$("#wMsg").textContent="✓ Copied! Now paste it where your teacher tells you."}
+ catch(e){const ta=$("#wText");ta.focus();ta.select();$("#wMsg").textContent="Copy didn’t work here – your text is selected: tap Copy in the menu."}};
+let wArmed=false;$("#wClear").onclick=e=>{if(!wArmed){wArmed=true;e.target.textContent="Tap again to delete your text";setTimeout(()=>{wArmed=false;e.target.textContent="Clear"},3000);return}
+ wArmed=false;e.target.textContent="Clear";wd={t:"",x:""};$("#wTitle").value="";$("#wText").value="";wUpdate()};
+wUpdate();
+renderHome();
+</script>
+</body>
+</html>
